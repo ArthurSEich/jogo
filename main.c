@@ -1,12 +1,14 @@
-#include "raylib.h"
+
 
 // gcc main.c -o meu_jogo.exe -I E:\algoritimos\raylib\raylib-6.2_win64_mingw-w64\raylib-6.2_win64_mingw-w64\include -L E:\algoritimos\raylib\raylib-6.2_win64_mingw-w64\raylib-6.2_win64_mingw-w64\lib -lraylib -lopengl32 -lgdi32 -lwinmm
 // cd ..;cd..;cd..;cd algoritimos;cd testejogo1;
+//-mwindows
 #include "raylib.h"
 #include <string.h>
 #include <stdlib.h>
 #include <time.h>
 #include <stdio.h>
+#include "Menuinicial.c"
 
 #define LARGURA 600
 #define ALTURA 600
@@ -28,10 +30,9 @@ void setup();
 void desenho(MAPA mapa, PLAYER player);
 void Debug(int opcao, PLAYER player);
 
-MAPA lermapa(int nivel);
+int lermapa(int nivel, PLAYER *player, MAPA *mapa);
 
 void scenemaneger(PLAYER *player, MAPA *mapa, int nivel);
-PLAYER posinicial(MAPA mapa);
 PLAYER movimento(PLAYER player, MAPA mapa);
 PLAYER movimentovertical(PLAYER player, MAPA mapa);
 
@@ -43,36 +44,64 @@ int main()
 	PLAYER player;
 	MAPA mapa;
 	int i, j;
-	int nivel = 1;
-	scenemaneger(&player, &mapa, nivel);
+	int nivel = 0;
+	int pausaopcao;
 
 	while (!WindowShouldClose())
 	{
-		if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'F')
+		if (nivel == 0)
 		{
-			nivel++;
-			printf("%d", nivel);
-			scenemaneger(&player, &mapa, nivel);
-		}
-		if (IsKeyPressed(KEY_P))
-		{
-			nivel++;
-			scenemaneger(&player, &mapa, nivel);
+
+			switch (menuinicial())
+			{
+			case 1:
+				nivel++;
+				scenemaneger(&player, &mapa, nivel);
+				break;
+			case 2:
+				CloseWindow();
+				break;
+			}
 		}
 
-		// Debug(1, player);
-		player = movimento(player, mapa);
-		desenho(mapa, player);
+		if (nivel > 0)
+		{
+			if (IsKeyPressed(KEY_P))
+			{
+				do
+				{
+					pausaopcao = menudepausa();
+				} while (!pausaopcao);
+			}
+			if (pausaopcao == 2)
+			{
+				CloseWindow();
+			}
+			if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'F')
+			{
+				nivel++;
+				scenemaneger(&player, &mapa, nivel);
+			}
+			if (IsKeyPressed(KEY_M))
+			{
+				nivel++;
+				scenemaneger(&player, &mapa, nivel);
+			}
+
+			// Debug(1, player);
+			player = movimento(player, mapa);
+			desenho(mapa, player);
+		}
 	}
 
 	CloseWindow(); // Fecha a janela
 	return 0;
 }
 
-MAPA lermapa(int nivel)
+int lermapa(int nivel, PLAYER *player, MAPA *mapa)
 {
 	char leitura[10000] = {0};
-	MAPA mapa;
+
 	int i, j, l = 0;
 
 	char caminho[64];
@@ -80,6 +109,10 @@ MAPA lermapa(int nivel)
 	snprintf(caminho, sizeof(caminho), "niveis/nivel%d.txt", nivel);
 
 	FILE *map = fopen(caminho, "r");
+	if (map == NULL)
+	{
+		return 1;
+	}
 	fread(leitura, sizeof(char), TAMANHOMAPA * (TAMANHOMAPA + 2), map);
 
 	for (i = 0; i < TAMANHOMAPA; i++)
@@ -88,7 +121,7 @@ MAPA lermapa(int nivel)
 		{
 			if (leitura[l] != '\n' && leitura[l] != '\r')
 			{
-				mapa.mapa[i][j] = leitura[l];
+				mapa->mapa[i][j] = leitura[l];
 				l++;
 			}
 			else
@@ -97,20 +130,31 @@ MAPA lermapa(int nivel)
 				{
 					l++;
 				}
-				mapa.mapa[i][j] = leitura[l];
+				mapa->mapa[i][j] = leitura[l];
 				l++;
 			}
 		}
 	}
+	for (i = 0; i < TAMANHOMAPA; i++)
+	{
+		for (j = 0; j < TAMANHOMAPA; j++)
+		{
+			if (mapa->mapa[i][j] == 'P')
+			{
+				player->x = j * RATIO;
+				player->y = i * RATIO;
+			}
+		}
+	}
 	fclose(map);
-	return mapa;
+	return 0;
 }
 
 void desenho(MAPA mapa, PLAYER player)
 {
 	int i, j;
 	BeginDrawing();
-	ClearBackground(RAYWHITE);
+	ClearBackground((Color){145, 255, 255, 1});
 	for (i = 0; i < TAMANHOMAPA; i++)
 	{
 		for (j = 0; j < TAMANHOMAPA; j++)
@@ -142,26 +186,6 @@ void setup()
 
 	InitWindow(LARGURA, ALTURA, "Teclas"); // Inicializa janela, com certo tamanho e titulo
 	SetTargetFPS(60);
-}
-
-PLAYER posinicial(MAPA mapa)
-{
-
-	int i, j;
-	PLAYER player;
-
-	for (i = 0; i < TAMANHOMAPA; i++)
-	{
-		for (j = 0; j < TAMANHOMAPA; j++)
-		{
-			if (mapa.mapa[i][j] == 'P')
-			{
-				player.x = j * RATIO;
-				player.y = i * RATIO;
-			}
-		}
-	}
-	return player;
 }
 
 PLAYER movimento(PLAYER player, MAPA mapa)
@@ -292,6 +316,8 @@ PLAYER movimentovertical(PLAYER player, MAPA mapa)
 void scenemaneger(PLAYER *player, MAPA *mapa, int nivel)
 {
 
-	*mapa = lermapa(nivel);
-	*player = posinicial(*mapa);
+	if (lermapa(nivel, player, mapa))
+	{
+		printf("erro ao mudar a fase");
+	}
 }
