@@ -150,11 +150,15 @@ PLAYER movimento(PLAYER player, MAPA mapa)
 	// MOVIMENTO VERTICAL
 	player = movimentovertical(player, mapa);
 	//  MOVIMENTO LATERAL
-	if (IsKeyDown(KEY_LEFT) && mapa.mapa[(player.y / RATIO)][player.x / RATIO] != 'Z')
+	if (IsKeyDown(KEY_LEFT) && mapa.mapa[(player.y / RATIO)][player.x / RATIO] != 'Z' && mapa.mapa[(player.y + RATIO - 1) / RATIO][player.x / RATIO] != 'H')
 	{
 		player.x -= 5;
 	}
-	if (IsKeyDown(KEY_RIGHT) && mapa.mapa[(player.y / RATIO)][player.x / RATIO + 1] != 'Z')
+	if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'Z')
+	{
+		player.x += 5;
+	}
+	if (IsKeyDown(KEY_RIGHT) && mapa.mapa[(player.y / RATIO)][player.x / RATIO + 1] != 'Z' && mapa.mapa[(player.y + RATIO - 1) / RATIO][player.x / RATIO] != 'H')
 	{
 		player.x += 5;
 	}
@@ -236,6 +240,7 @@ PLAYER movimentovertical(PLAYER player, MAPA mapa)
 		}
 		if (IsKeyDown(KEY_DOWN))
 		{
+			player.x = player.x / RATIO * RATIO;
 			player.y += 5;
 		}
 		if (mapa.mapa[player.y / RATIO][player.x / RATIO] == AR && mapa.mapa[player.y / RATIO + 1][player.x / RATIO] == 'D')
@@ -253,6 +258,7 @@ PLAYER movimentovertical(PLAYER player, MAPA mapa)
 		}
 		if (IsKeyDown(KEY_DOWN))
 		{
+			player.x = (player.x / RATIO + 1) * RATIO;
 			player.y += 5;
 		}
 		if (mapa.mapa[player.y / RATIO][player.x / RATIO] == AR && mapa.mapa[player.y / RATIO + 1][player.x / RATIO] == 'D')
