@@ -28,8 +28,9 @@ void setup();
 void desenho(MAPA mapa, PLAYER player);
 void Debug(int opcao, PLAYER player);
 
-MAPA lermapa();
+MAPA lermapa(int nivel);
 
+void scenemaneger(PLAYER *player, MAPA *mapa, int nivel);
 PLAYER posinicial(MAPA mapa);
 PLAYER movimento(PLAYER player, MAPA mapa);
 PLAYER movimentovertical(PLAYER player, MAPA mapa);
@@ -42,13 +43,24 @@ int main()
 	PLAYER player;
 	MAPA mapa;
 	int i, j;
-
-	mapa = lermapa();
-	player = posinicial(mapa);
+	int nivel = 1;
+	scenemaneger(&player, &mapa, nivel);
 
 	while (!WindowShouldClose())
 	{
-		Debug(1, player);
+		if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'F')
+		{
+			nivel++;
+			printf("%d", nivel);
+			scenemaneger(&player, &mapa, nivel);
+		}
+		if (IsKeyPressed(KEY_P))
+		{
+			nivel++;
+			scenemaneger(&player, &mapa, nivel);
+		}
+
+		// Debug(1, player);
 		player = movimento(player, mapa);
 		desenho(mapa, player);
 	}
@@ -57,13 +69,17 @@ int main()
 	return 0;
 }
 
-MAPA lermapa()
+MAPA lermapa(int nivel)
 {
 	char leitura[10000] = {0};
 	MAPA mapa;
 	int i, j, l = 0;
 
-	FILE *map = fopen("E:\\algoritimos\\testejogo1\\niveis\\nivel1.bin", "rb");
+	char caminho[64];
+
+	snprintf(caminho, sizeof(caminho), "niveis/nivel%d.txt", nivel);
+
+	FILE *map = fopen(caminho, "r");
 	fread(leitura, sizeof(char), TAMANHOMAPA * (TAMANHOMAPA + 2), map);
 
 	for (i = 0; i < TAMANHOMAPA; i++)
@@ -110,6 +126,10 @@ void desenho(MAPA mapa, PLAYER player)
 			if (mapa.mapa[i][j] == 'S' || mapa.mapa[i][j] == 'D')
 			{
 				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, RED);
+			}
+			if (mapa.mapa[i][j] == 'F')
+			{
+				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, BLUE);
 			}
 		}
 	}
@@ -267,4 +287,11 @@ PLAYER movimentovertical(PLAYER player, MAPA mapa)
 		}
 	}
 	return player;
+}
+
+void scenemaneger(PLAYER *player, MAPA *mapa, int nivel)
+{
+
+	*mapa = lermapa(nivel);
+	*player = posinicial(*mapa);
 }
