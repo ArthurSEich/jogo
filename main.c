@@ -3,52 +3,32 @@
 // gcc main.c -o meu_jogo.exe -I E:\algoritimos\raylib\raylib-6.2_win64_mingw-w64\raylib-6.2_win64_mingw-w64\include -L E:\algoritimos\raylib\raylib-6.2_win64_mingw-w64\raylib-6.2_win64_mingw-w64\lib -lraylib -lopengl32 -lgdi32 -lwinmm
 // cd ..;cd..;cd..;cd algoritimos;cd testejogo1;
 //-mwindows
-#include "raylib.h"
-#include <string.h>
-#include <stdlib.h>
-#include <time.h>
-#include <stdio.h>
+
+#include "estruturasedefines.h"
+#include "movimento.c"
+#include "gerenciamentointerno.c"
 #include "Menuinicial.c"
-
-#define LARGURA 600
-#define ALTURA 600
-#define TAMANHOMAPA 30
-#define RATIO (LARGURA / TAMANHOMAPA)
-#define AR 'A'
-
-typedef struct
-{
-	char mapa[TAMANHOMAPA][TAMANHOMAPA];
-} MAPA;
-typedef struct
-{
-	int x;
-	int y;
-} PLAYER;
-
-void setup();
-void desenho(MAPA mapa, PLAYER player);
-void Debug(int opcao, PLAYER player);
-
-int lermapa(int nivel, PLAYER *player, MAPA *mapa);
-
-void scenemaneger(PLAYER *player, MAPA *mapa, int nivel);
-PLAYER movimento(PLAYER player, MAPA mapa);
-PLAYER movimentovertical(PLAYER player, MAPA mapa);
+#include "inimigos.c"
 
 int main()
 {
 
 	setup();
 
+	Vector3 *inimigos;
+	int numeroinimigos = 0;
+
 	PLAYER player;
 	MAPA mapa;
 	int i, j;
 	int nivel = 0;
 	int pausaopcao;
+	Rectangle hitboxplayer;
+	int tempo = 0;
 
 	while (!WindowShouldClose())
 	{
+		// tela de vitoria e menu inicial
 		if (nivel == 0)
 		{
 
@@ -56,16 +36,35 @@ int main()
 			{
 			case 1:
 				nivel++;
-				scenemaneger(&player, &mapa, nivel);
+				tempo = 0;
+				scenemaneger(&player, &mapa, &nivel, &inimigos, &numeroinimigos);
 				break;
 			case 2:
 				CloseWindow();
 				break;
 			}
 		}
+		if (nivel == -1)
+		{
+			switch (telavitoria(tempo))
+			{
+			case 1:
+				nivel = 1;
+				tempo = 0;
+				scenemaneger(&player, &mapa, &nivel, &inimigos, &numeroinimigos);
+				break;
+
+			case 2:
+				nivel = 0;
+				break;
+			}
+		}
 
 		if (nivel > 0)
 		{
+			tempo++;
+			printf("%d\n", tempo / 60);
+			// passagem de nivel, pausa
 			if (IsKeyPressed(KEY_P))
 			{
 				do
@@ -77,20 +76,28 @@ int main()
 			{
 				CloseWindow();
 			}
-			if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'F')
+			if (IsKeyPressed(KEY_M) || mapa.mapa[player.y / RATIO][player.x / RATIO] == 'F')
 			{
 				nivel++;
-				scenemaneger(&player, &mapa, nivel);
-			}
-			if (IsKeyPressed(KEY_M))
-			{
-				nivel++;
-				scenemaneger(&player, &mapa, nivel);
+				free(inimigos);
+				scenemaneger(&player, &mapa, &nivel, &inimigos, &numeroinimigos);
 			}
 
+			// ia dos inimigos e movimentação do player
+			iainimigos(inimigos, numeroinimigos, mapa);
 			// Debug(1, player);
 			player = movimento(player, mapa);
-			desenho(mapa, player);
+			hitboxplayer = (Rectangle){player.x, player.y, RATIO, RATIO};
+			int bateu = colisaocominimigo(hitboxplayer, inimigos, numeroinimigos);
+			// printf("%d\n", bateu);
+			if (bateu == 1)
+			{
+				free(inimigos);
+				nivel = 0;
+			}
+
+			// desenho do mapa
+			desenho(mapa, player, numeroinimigos, inimigos, tempo);
 		}
 	}
 
@@ -98,63 +105,18 @@ int main()
 	return 0;
 }
 
-int lermapa(int nivel, PLAYER *player, MAPA *mapa)
-{
-	char leitura[10000] = {0};
-
-	int i, j, l = 0;
-
-	char caminho[64];
-
-	snprintf(caminho, sizeof(caminho), "niveis/nivel%d.txt", nivel);
-
-	FILE *map = fopen(caminho, "r");
-	if (map == NULL)
-	{
-		return 1;
-	}
-	fread(leitura, sizeof(char), TAMANHOMAPA * (TAMANHOMAPA + 2), map);
-
-	for (i = 0; i < TAMANHOMAPA; i++)
-	{
-		for (j = 0; j < TAMANHOMAPA; j++)
-		{
-			if (leitura[l] != '\n' && leitura[l] != '\r')
-			{
-				mapa->mapa[i][j] = leitura[l];
-				l++;
-			}
-			else
-			{
-				while (leitura[l] == '\n' || leitura[l] == '\r')
-				{
-					l++;
-				}
-				mapa->mapa[i][j] = leitura[l];
-				l++;
-			}
-		}
-	}
-	for (i = 0; i < TAMANHOMAPA; i++)
-	{
-		for (j = 0; j < TAMANHOMAPA; j++)
-		{
-			if (mapa->mapa[i][j] == 'P')
-			{
-				player->x = j * RATIO;
-				player->y = i * RATIO;
-			}
-		}
-	}
-	fclose(map);
-	return 0;
-}
-
-void desenho(MAPA mapa, PLAYER player)
+void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos, int tempo)
 {
 	int i, j;
+	char relogio[10] = {0};
+	int minutos, segundos;
+	minutos = tempo / 3600;
+	segundos = (tempo % 3600) / 60;
+	snprintf(relogio, 10, "%02d:%02d", minutos, segundos);
 	BeginDrawing();
 	ClearBackground((Color){145, 255, 255, 1});
+
+	DrawText(relogio, 10, 10, 20, BLACK);
 	for (i = 0; i < TAMANHOMAPA; i++)
 	{
 		for (j = 0; j < TAMANHOMAPA; j++)
@@ -169,7 +131,7 @@ void desenho(MAPA mapa, PLAYER player)
 			}
 			if (mapa.mapa[i][j] == 'S' || mapa.mapa[i][j] == 'D')
 			{
-				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, RED);
+				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, BROWN);
 			}
 			if (mapa.mapa[i][j] == 'F')
 			{
@@ -178,6 +140,11 @@ void desenho(MAPA mapa, PLAYER player)
 		}
 	}
 	DrawRectangle(player.x, player.y, RATIO, RATIO, BLACK);
+	for (i = 0; i < numerodeinimigos; i++)
+	{
+		DrawRectangle((inimigos + i)->x, (inimigos + i)->y, RATIO, RATIO, RED);
+	}
+
 	EndDrawing();
 }
 
@@ -186,47 +153,6 @@ void setup()
 
 	InitWindow(LARGURA, ALTURA, "Teclas"); // Inicializa janela, com certo tamanho e titulo
 	SetTargetFPS(60);
-}
-
-PLAYER movimento(PLAYER player, MAPA mapa)
-{
-	int i, j;
-	// MOVIMENTO VERTICAL
-	player = movimentovertical(player, mapa);
-	//  MOVIMENTO LATERAL
-	if (IsKeyDown(KEY_LEFT) && mapa.mapa[(player.y / RATIO)][player.x / RATIO] != 'Z' && mapa.mapa[(player.y + RATIO - 1) / RATIO][player.x / RATIO] != 'H')
-	{
-		player.x -= 5;
-	}
-	if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'Z')
-	{
-		player.x += 5;
-	}
-	if (IsKeyDown(KEY_RIGHT) && mapa.mapa[(player.y / RATIO)][player.x / RATIO + 1] != 'Z' && mapa.mapa[(player.y + RATIO - 1) / RATIO][player.x / RATIO] != 'H')
-	{
-		player.x += 5;
-	}
-	// limites de movimento
-	if (player.x > (LARGURA - RATIO))
-	{
-		player.x = (LARGURA - RATIO);
-	}
-	if (player.x < 0)
-	{
-		player.x = 0;
-	}
-	// Checa se a um piso a direita do jogador
-	if (mapa.mapa[(player.y / RATIO) + 1][(player.x / RATIO) + 1] == AR && player.x > RATIO)
-	{
-		player.x = player.x / RATIO * RATIO;
-	}
-	// esquerda
-	if (mapa.mapa[(player.y / RATIO) + 1][(player.x / RATIO)] == AR && player.x < (LARGURA - RATIO))
-	{
-		player.x = player.x / RATIO * RATIO + RATIO;
-	}
-
-	return player;
 }
 
 void Debug(int opcao, PLAYER player)
@@ -239,85 +165,5 @@ void Debug(int opcao, PLAYER player)
 		break;
 
 		return;
-	}
-}
-
-PLAYER movimentovertical(PLAYER player, MAPA mapa)
-{
-
-	if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'S')
-	{
-		if (IsKeyPressed(KEY_UP))
-		{
-			player.x = player.x / RATIO * RATIO;
-			player.y -= 5;
-		}
-	}
-	// Colisão a direita com a escada
-	if (mapa.mapa[player.y / RATIO][player.x / RATIO + 1] == 'S')
-	{
-		if (IsKeyPressed(KEY_UP))
-		{
-			player.x = (player.x / RATIO + 1) * RATIO;
-			player.y -= 5;
-		}
-	}
-	// Dentro da escada
-	if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'H')
-	{
-		if (IsKeyDown(KEY_UP))
-		{
-			player.y -= 5;
-		}
-		if (IsKeyDown(KEY_DOWN))
-		{
-			player.y += 5;
-		}
-	}
-	// INICIO DESCIDA
-	if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'D')
-	{
-		if (IsKeyDown(KEY_UP))
-		{
-			player.x = player.x / RATIO * RATIO;
-			player.y -= 5;
-		}
-		if (IsKeyDown(KEY_DOWN))
-		{
-			player.x = player.x / RATIO * RATIO;
-			player.y += 5;
-		}
-		if (mapa.mapa[player.y / RATIO][player.x / RATIO] == AR && mapa.mapa[player.y / RATIO + 1][player.x / RATIO] == 'D')
-		{
-			player.y = ((player.y / RATIO) + 1) * RATIO;
-		}
-	}
-	// COlisão direia descida
-	if (mapa.mapa[player.y / RATIO][player.x / RATIO + 1] == 'D')
-	{
-		if (IsKeyDown(KEY_UP))
-		{
-			player.x = (player.x / RATIO + 1) * RATIO;
-			player.y -= 5;
-		}
-		if (IsKeyDown(KEY_DOWN))
-		{
-			player.x = (player.x / RATIO + 1) * RATIO;
-			player.y += 5;
-		}
-		if (mapa.mapa[player.y / RATIO][player.x / RATIO] == AR && mapa.mapa[player.y / RATIO + 1][player.x / RATIO] == 'D')
-		{
-			player.y = ((player.y / RATIO) + 1) * RATIO;
-		}
-	}
-	return player;
-}
-
-void scenemaneger(PLAYER *player, MAPA *mapa, int nivel)
-{
-
-	if (lermapa(nivel, player, mapa))
-	{
-		printf("erro ao mudar a fase");
 	}
 }

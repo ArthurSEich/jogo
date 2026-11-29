@@ -1,0 +1,84 @@
+#include "estruturasedefines.h"
+
+void scenemaneger(PLAYER *player, MAPA *mapa, int *nivel, Vector3 **inimigos, int *numeroinimigos)
+{
+
+    if (lermapa(*nivel, player, mapa, inimigos, numeroinimigos))
+    {
+        *nivel = -1;
+        printf("erro ao mudar a fase");
+    }
+}
+
+int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *numeroinimigos)
+{
+    char leitura[10000] = {0};
+
+    int i, j, l = 0, k = 0;
+
+    char caminho[64];
+
+    *numeroinimigos = 0;
+
+    snprintf(caminho, sizeof(caminho), "niveis/nivel%d.txt", nivel);
+
+    FILE *map = fopen(caminho, "r");
+    if (map == NULL)
+    {
+        return 1;
+    }
+    fread(leitura, sizeof(char), TAMANHOMAPA * (TAMANHOMAPA + 2), map);
+
+    for (i = 0; i < TAMANHOMAPA; i++)
+    {
+        for (j = 0; j < TAMANHOMAPA; j++)
+        {
+            if (leitura[l] != '\n' && leitura[l] != '\r')
+            {
+                mapa->mapa[i][j] = leitura[l];
+                l++;
+            }
+            else
+            {
+                while (leitura[l] == '\n' || leitura[l] == '\r')
+                {
+                    l++;
+                }
+                mapa->mapa[i][j] = leitura[l];
+                l++;
+            }
+        }
+    }
+    for (i = 0; i < TAMANHOMAPA; i++)
+    {
+        for (j = 0; j < TAMANHOMAPA; j++)
+        {
+            if (mapa->mapa[i][j] == 'P')
+            {
+                player->x = j * RATIO;
+                player->y = i * RATIO;
+            }
+            if (mapa->mapa[i][j] == 'I')
+            {
+                (*numeroinimigos)++;
+            }
+        }
+    }
+    *inimigos = calloc(*numeroinimigos, sizeof(Vector3));
+    for (i = 0; i < TAMANHOMAPA; i++)
+    {
+        for (j = 0; j < TAMANHOMAPA; j++)
+        {
+            if (mapa->mapa[i][j] == 'I')
+            {
+                (*inimigos + k)->x = (j * RATIO);
+                (*inimigos + k)->y = (i * RATIO);
+                (*inimigos + k)->z = 1;
+                k++;
+            }
+        }
+    }
+
+    fclose(map);
+    return 0;
+}
