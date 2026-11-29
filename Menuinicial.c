@@ -1,44 +1,97 @@
 #include "raylib.h"
+#include <math.h>
 
 int menuinicial()
 {
+    int largura = GetScreenWidth();
+    int altura = GetScreenHeight();
+    float tempo = (float)GetTime();
+
+    // 1. Título "DKINF" proporcional à tela
+    float tamanhoFonteTitulo = (altura / 10.0f) + sinf(tempo * 4.0f) * (altura / 50.0f);
+    float espacamento = largura / 150.0f;
+
+    float posX = (largura / 2.0f) + sinf(tempo * 2.0f) * (largura / 24.0f);
+    float posY = (altura / 4.5f) + cosf(tempo * 3.0f) * (altura / 60.0f);
+    float inclinacao = sinf(tempo * 2.5f) * 12.0f;
+    Color corTitulo = ColorFromHSV(fmodf(tempo * 90.0f, 360.0f), 0.9f, 0.85f);
+
+    Font fonte = GetFontDefault();
+    Vector2 tamanhoTextoTitulo = MeasureTextEx(fonte, "DKINF", tamanhoFonteTitulo, espacamento);
+    Vector2 origem = {tamanhoTextoTitulo.x / 2.0f, tamanhoTextoTitulo.y / 2.0f};
+
+    // 2. Retângulos proporcionais dos botões (centralizados em qualquer resolução)
+    Rectangle btnIniciar = {
+        (largura - (2.0f * largura / 3.0f)),
+        (altura / 2.0f),
+        (largura / 3.0f),
+        (altura / 10.0f)};
+
+    Rectangle btnSair = {
+        (largura - (2.0f * largura / 3.0f)),
+        (2.0f * altura / 3.0f),
+        (largura / 3.0f),
+        (altura / 10.0f)};
+
+    int tamanhoFonteBotao = altura / 30;
+    if (tamanhoFonteBotao < 12)
+        tamanhoFonteBotao = 12;
 
     BeginDrawing();
     ClearBackground(RAYWHITE);
 
+    // Desenha o título animado no topo
+    DrawTextPro(fonte, "DKINF", (Vector2){posX, posY}, origem, inclinacao, tamanhoFonteTitulo, espacamento, corTitulo);
+
     Vector2 mouse = GetMousePosition();
+    int opcao = 0;
+
     // Botão 1: Iniciar
-    if ((mouse.x > 200 && mouse.x < 400) && (mouse.y > 300 && mouse.y < 360))
+    if (CheckCollisionPointRec(mouse, btnIniciar))
     {
-        DrawRectangleRounded((Rectangle){200.0f, 300.0f, 200.0f, 60.0f}, 0.3f, 12, DARKBLUE);
+        DrawRectangleRounded(btnIniciar, 0.3f, 12, DARKBLUE);
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
-            return 1;
+            opcao = 1;
         }
     }
     else
     {
-        DrawRectangleRounded((Rectangle){200.0f, 300.0f, 200.0f, 60.0f}, 0.3f, 12, BLUE);
+        DrawRectangleRounded(btnIniciar, 0.3f, 12, BLUE);
     }
 
-    DrawText("Iniciar", 265, 320, 20, WHITE);
+    int larguraTextoIniciar = MeasureText("Iniciar", tamanhoFonteBotao);
+    DrawText(
+        "Iniciar",
+        (int)(btnIniciar.x + (btnIniciar.width - larguraTextoIniciar) / 2.0f),
+        (int)(btnIniciar.y + (btnIniciar.height - tamanhoFonteBotao) / 2.0f),
+        tamanhoFonteBotao,
+        WHITE);
 
-    // Botão 2: Exemplo para o segundo retângulo
-    if ((mouse.x > 200 && mouse.x < 400) && (mouse.y > 400 && mouse.y < 460))
+    // Botão 2: Sair
+    if (CheckCollisionPointRec(mouse, btnSair))
     {
-        DrawRectangleRounded((Rectangle){200.0f, 400.0f, 200.0f, 60.0f}, 0.3f, 12, DARKBLUE);
+        DrawRectangleRounded(btnSair, 0.3f, 12, DARKBLUE);
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
-            return 2;
+            opcao = 2;
         }
     }
     else
     {
-        DrawRectangleRounded((Rectangle){200.0f, 400.0f, 200.0f, 60.0f}, 0.3f, 12, BLUE);
+        DrawRectangleRounded(btnSair, 0.3f, 12, BLUE);
     }
-    DrawText("Sair", 280, 420, 20, WHITE);
+
+    int larguraTextoSair = MeasureText("Sair", tamanhoFonteBotao);
+    DrawText(
+        "Sair",
+        (int)(btnSair.x + (btnSair.width - larguraTextoSair) / 2.0f),
+        (int)(btnSair.y + (btnSair.height - tamanhoFonteBotao) / 2.0f),
+        tamanhoFonteBotao,
+        WHITE);
+
     EndDrawing();
-    return 0;
+    return opcao;
 }
 
 int menudepausa()
