@@ -9,6 +9,7 @@
 #include <time.h>
 #include <stdio.h>
 #include "Menuinicial.c"
+#include "inimigos.c"
 
 #define LARGURA 600
 #define ALTURA 600
@@ -27,12 +28,12 @@ typedef struct
 } PLAYER;
 
 void setup();
-void desenho(MAPA mapa, PLAYER player);
+void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos);
 void Debug(int opcao, PLAYER player);
 
-int lermapa(int nivel, PLAYER *player, MAPA *mapa);
+int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *numeroinimigos);
 
-void scenemaneger(PLAYER *player, MAPA *mapa, int nivel);
+void scenemaneger(PLAYER *player, MAPA *mapa, int nivel, Vector3 **inimigos, int *numeroinimigos);
 PLAYER movimento(PLAYER player, MAPA mapa);
 PLAYER movimentovertical(PLAYER player, MAPA mapa);
 
@@ -40,6 +41,9 @@ int main()
 {
 
 	setup();
+
+	Vector3 *inimigos;
+	int numeroinimigos = 0;
 
 	PLAYER player;
 	MAPA mapa;
@@ -56,7 +60,7 @@ int main()
 			{
 			case 1:
 				nivel++;
-				scenemaneger(&player, &mapa, nivel);
+				scenemaneger(&player, &mapa, nivel, &inimigos, &numeroinimigos);
 				break;
 			case 2:
 				CloseWindow();
@@ -77,20 +81,16 @@ int main()
 			{
 				CloseWindow();
 			}
-			if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'F')
+			if (IsKeyPressed(KEY_M) || mapa.mapa[player.y / RATIO][player.x / RATIO] == 'F')
 			{
 				nivel++;
-				scenemaneger(&player, &mapa, nivel);
+				free(inimigos);
+				scenemaneger(&player, &mapa, nivel, &inimigos, &numeroinimigos);
 			}
-			if (IsKeyPressed(KEY_M))
-			{
-				nivel++;
-				scenemaneger(&player, &mapa, nivel);
-			}
-
+			iainimigos(inimigos, numeroinimigos);
 			// Debug(1, player);
 			player = movimento(player, mapa);
-			desenho(mapa, player);
+			desenho(mapa, player, numeroinimigos, inimigos);
 		}
 	}
 
@@ -98,13 +98,15 @@ int main()
 	return 0;
 }
 
-int lermapa(int nivel, PLAYER *player, MAPA *mapa)
+int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *numeroinimigos)
 {
 	char leitura[10000] = {0};
 
-	int i, j, l = 0;
+	int i, j, l = 0, k = 0;
 
 	char caminho[64];
+
+	*numeroinimigos = 0;
 
 	snprintf(caminho, sizeof(caminho), "niveis/nivel%d.txt", nivel);
 
@@ -144,13 +146,31 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa)
 				player->x = j * RATIO;
 				player->y = i * RATIO;
 			}
+			if (mapa->mapa[i][j] == 'I')
+			{
+				(*numeroinimigos)++;
+			}
 		}
 	}
+	*inimigos = calloc(*numeroinimigos, sizeof(Vector3));
+	for (i = 0; i < TAMANHOMAPA; i++)
+	{
+		for (j = 0; j < TAMANHOMAPA; j++)
+		{
+			if (mapa->mapa[i][j] == 'I')
+			{
+				(*inimigos + k)->x = (j * RATIO);
+				(*inimigos + k)->y = (i * RATIO);
+				k++;
+			}
+		}
+	}
+
 	fclose(map);
 	return 0;
 }
 
-void desenho(MAPA mapa, PLAYER player)
+void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos)
 {
 	int i, j;
 	BeginDrawing();
@@ -169,7 +189,7 @@ void desenho(MAPA mapa, PLAYER player)
 			}
 			if (mapa.mapa[i][j] == 'S' || mapa.mapa[i][j] == 'D')
 			{
-				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, RED);
+				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, BROWN);
 			}
 			if (mapa.mapa[i][j] == 'F')
 			{
@@ -178,6 +198,11 @@ void desenho(MAPA mapa, PLAYER player)
 		}
 	}
 	DrawRectangle(player.x, player.y, RATIO, RATIO, BLACK);
+	for (i = 0; i < numerodeinimigos; i++)
+	{
+		DrawRectangle((inimigos + i)->x, (inimigos + i)->y, RATIO, RATIO, RED);
+	}
+
 	EndDrawing();
 }
 
@@ -313,10 +338,10 @@ PLAYER movimentovertical(PLAYER player, MAPA mapa)
 	return player;
 }
 
-void scenemaneger(PLAYER *player, MAPA *mapa, int nivel)
+void scenemaneger(PLAYER *player, MAPA *mapa, int nivel, Vector3 **inimigos, int *numeroinimigos)
 {
 
-	if (lermapa(nivel, player, mapa))
+	if (lermapa(nivel, player, mapa, inimigos, numeroinimigos))
 	{
 		printf("erro ao mudar a fase");
 	}
