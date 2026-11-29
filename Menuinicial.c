@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "estruturasedefines.h"
 #include <math.h>
 
 int menuinicial()
