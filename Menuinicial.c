@@ -1,8 +1,5 @@
-#include "raylib.h"
-<<<<<<< HEAD
-=======
+
 #include "estruturasedefines.h"
->>>>>>> inimigos
 #include <math.h>
 
 int menuinicial()
