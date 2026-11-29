@@ -39,6 +39,6 @@ int colisaocominimigo(Rectangle player, Vector3 *inimigos, int numero);
 
 int menuinicial();
 int menudepausa();
-int telavitoria();
+int telavitoria(int tempo);
 
 #endif
