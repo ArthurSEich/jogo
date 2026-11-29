@@ -24,9 +24,11 @@ int main()
 	int nivel = 0;
 	int pausaopcao;
 	Rectangle hitboxplayer;
+	int tempo = 0;
 
 	while (!WindowShouldClose())
 	{
+		// tela de vitoria e menu inicial
 		if (nivel == 0)
 		{
 
@@ -34,16 +36,35 @@ int main()
 			{
 			case 1:
 				nivel++;
-				scenemaneger(&player, &mapa, nivel, &inimigos, &numeroinimigos);
+				tempo = 0;
+				scenemaneger(&player, &mapa, &nivel, &inimigos, &numeroinimigos);
 				break;
 			case 2:
 				CloseWindow();
 				break;
 			}
 		}
+		if (nivel == -1)
+		{
+			switch (telavitoria(tempo))
+			{
+			case 1:
+				nivel = 1;
+				tempo = 0;
+				scenemaneger(&player, &mapa, &nivel, &inimigos, &numeroinimigos);
+				break;
+
+			case 2:
+				nivel = 0;
+				break;
+			}
+		}
 
 		if (nivel > 0)
 		{
+			tempo++;
+			printf("%d\n", tempo / 60);
+			// passagem de nivel, pausa
 			if (IsKeyPressed(KEY_P))
 			{
 				do
@@ -59,15 +80,24 @@ int main()
 			{
 				nivel++;
 				free(inimigos);
-				scenemaneger(&player, &mapa, nivel, &inimigos, &numeroinimigos);
+				scenemaneger(&player, &mapa, &nivel, &inimigos, &numeroinimigos);
 			}
+
+			// ia dos inimigos e movimentação do player
 			iainimigos(inimigos, numeroinimigos, mapa);
 			// Debug(1, player);
 			player = movimento(player, mapa);
 			hitboxplayer = (Rectangle){player.x, player.y, RATIO, RATIO};
 			int bateu = colisaocominimigo(hitboxplayer, inimigos, numeroinimigos);
-			printf("%d\n", bateu);
-			desenho(mapa, player, numeroinimigos, inimigos);
+			// printf("%d\n", bateu);
+			if (bateu == 1)
+			{
+				free(inimigos);
+				nivel = 0;
+			}
+
+			// desenho do mapa
+			desenho(mapa, player, numeroinimigos, inimigos, tempo);
 		}
 	}
 
@@ -75,11 +105,18 @@ int main()
 	return 0;
 }
 
-void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos)
+void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos, int tempo)
 {
 	int i, j;
+	char relogio[10] = {0};
+	int minutos, segundos;
+	minutos = tempo / 3600;
+	segundos = (tempo % 3600) / 60;
+	snprintf(relogio, 10, "%02d:%02d", minutos, segundos);
 	BeginDrawing();
 	ClearBackground((Color){145, 255, 255, 1});
+
+	DrawText(relogio, 10, 10, 20, BLACK);
 	for (i = 0; i < TAMANHOMAPA; i++)
 	{
 		for (j = 0; j < TAMANHOMAPA; j++)

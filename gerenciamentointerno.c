@@ -1,10 +1,11 @@
 #include "estruturasedefines.h"
 
-void scenemaneger(PLAYER *player, MAPA *mapa, int nivel, Vector3 **inimigos, int *numeroinimigos)
+void scenemaneger(PLAYER *player, MAPA *mapa, int *nivel, Vector3 **inimigos, int *numeroinimigos)
 {
 
-    if (lermapa(nivel, player, mapa, inimigos, numeroinimigos))
+    if (lermapa(*nivel, player, mapa, inimigos, numeroinimigos))
     {
+        *nivel = -1;
         printf("erro ao mudar a fase");
     }
 }

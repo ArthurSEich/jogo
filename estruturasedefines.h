@@ -26,12 +26,12 @@ typedef struct
 
 int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *numeroinimigos);
 
-void scenemaneger(PLAYER *player, MAPA *mapa, int nivel, Vector3 **inimigos, int *numeroinimigos);
+void scenemaneger(PLAYER *player, MAPA *mapa, int *nivel, Vector3 **inimigos, int *numeroinimigos);
 PLAYER movimento(PLAYER player, MAPA mapa);
 PLAYER movimentovertical(PLAYER player, MAPA mapa);
 
 void setup();
-void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos);
+void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos, int tempo);
 void Debug(int opcao, PLAYER player);
 
 int iainimigos(Vector3 *inimigos, int numero, MAPA mapa);
@@ -39,5 +39,6 @@ int colisaocominimigo(Rectangle player, Vector3 *inimigos, int numero);
 
 int menuinicial();
 int menudepausa();
+int telavitoria();
 
 #endif
