@@ -45,7 +45,11 @@ int main()
 		}
 		if (nivel == -1)
 		{
-			switch (telavitoria(tempo))
+			nivel = telavitoria(tempo);
+		}
+		else if (nivel == -2)
+		{
+			switch (telaplacar(tempo))
 			{
 			case 1:
 				nivel = 1;
@@ -56,6 +60,8 @@ int main()
 			case 2:
 				nivel = 0;
 				break;
+			default:
+				nivel = -2;
 			}
 		}
 
@@ -108,10 +114,7 @@ void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos, 
 {
 	int i, j;
 	char relogio[10] = {0};
-	int minutos, segundos;
-	minutos = tempo / 3600;
-	segundos = (tempo % 3600) / 60;
-	snprintf(relogio, 10, "%02d:%02d", minutos, segundos);
+	conversordetempo(relogio, tempo);
 	BeginDrawing();
 	ClearBackground((Color){145, 255, 255, 1});
 

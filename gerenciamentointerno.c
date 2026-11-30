@@ -82,3 +82,19 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
     fclose(map);
     return 0;
 }
+
+void conversordetempo(char *saida, int tempo)
+{
+    int minutos, segundos;
+
+    minutos = (tempo / 3600);
+    if (minutos > 99)
+    {
+        minutos = 99;
+    }
+    segundos = (tempo % 3600) / 60;
+
+    sprintf(saida, "%02d:%02d", minutos, segundos);
+
+    return;
+}

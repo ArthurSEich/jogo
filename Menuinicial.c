@@ -162,13 +162,21 @@ int menudepausa()
 
     return acao;
 }
-int telavitoria(int tempo)
+int telaplacar(int tempo)
 {
+    char relogio[10] = {0};
+    char relogiomelhores[10];
+    snprintf(relogio, 10, "%02d:%02d", (tempo / 3600), (tempo % 3600) / 60);
+
     int largura = GetScreenWidth();
     int altura = GetScreenHeight();
     int acao = 0; // 0 = permanece na tela de vitória
 
     Vector2 mouse = GetMousePosition();
+
+    FILE *placar;
+    placar = fopen("placar.bin", "r+");
+    TIPO_PLACAR melhores;
 
     // Botões proporcionais lado a lado na parte inferior
     float larguraBotao = largura * 0.30f;
@@ -216,9 +224,8 @@ int telavitoria(int tempo)
     DrawText(titulo, (largura - larguraTitulo) / 2, (int)(altura * 0.08f), tamanhoFonteTitulo, BLACK);
 
     // 2. Template: Seu tempo
-    const char *txtSeuTempo = TextFormat("Seu tempo: %.2fs", 0.0f); // Substitua 0.0f pela sua variável de tempo depois
-    int largSeuTempo = MeasureText(txtSeuTempo, tamanhoFonteTexto);
-    DrawText(txtSeuTempo, (largura - largSeuTempo) / 2, (int)(altura * 0.22f), tamanhoFonteTexto, BLACK);
+    int largSeuTempo = MeasureText(relogio, tamanhoFonteTexto);
+    DrawText(relogio, (largura - largSeuTempo) / 2, (int)(altura * 0.22f), tamanhoFonteTexto, BLACK);
 
     // 3. Template: 5 melhores tempos
     const char *txtTituloRanking = "5 melhores tempos:";
@@ -227,20 +234,24 @@ int telavitoria(int tempo)
 
     for (int i = 0; i < 5; i++)
     {
-        // Template para cada linha do ranking (substitua pelos dados reais depois)
-        const char *linhaRanking = TextFormat("%d. --- : 00.00s", i + 1);
+        fread(&melhores, sizeof(TIPO_PLACAR), 1, placar);
+        snprintf(relogiomelhores, 10, "%02d:%02d", (melhores.tempo / 3600), (melhores.tempo % 3600) / 60);
+
+        const char *linhaRanking = TextFormat("%d. %s: %s", i + 1, melhores.nome, relogiomelhores);
         int largLinha = MeasureText(linhaRanking, tamanhoFonteTexto);
         int posYLinha = (int)(altura * 0.35f) + (i * (tamanhoFonteTexto + 8));
         DrawText(linhaRanking, (largura - largLinha) / 2, posYLinha, tamanhoFonteTexto, DARKGRAY);
     }
 
-    // 4. Template: Insira seu nome (acima dos botões)
-    const char *txtInsiraNome = "Insira seu nome: [ ___ ]"; // Espaço reservado para o input de texto
-    int largInsiraNome = MeasureText(txtInsiraNome, tamanhoFonteTexto);
-    DrawText(txtInsiraNome, (largura - largInsiraNome) / 2, (int)(altura * 0.68f), tamanhoFonteTexto, BLACK);
-
     // 5. Botão Esquerdo: Recomeçar (retorna 1)
-    DrawRectangleRounded(btnRecomecar, 0.5f, 12, hoverRecomecar ? DARKBLUE : SKYBLUE);
+    if (hoverRecomecar)
+    {
+        DrawRectangleRounded(btnRecomecar, 0.5f, 12, DARKBLUE);
+    }
+    else
+    {
+        DrawRectangleRounded(btnRecomecar, 0.5f, 12, SKYBLUE);
+    }
     const char *txtRecomecar = "Recomecar";
     int largTxtRecomecar = MeasureText(txtRecomecar, tamanhoFonteBotao);
     DrawText(
@@ -251,7 +262,15 @@ int telavitoria(int tempo)
         WHITE);
 
     // 6. Botão Direito: Voltar ao Menu (retorna 2)
-    DrawRectangleRounded(btnMenu, 0.5f, 12, hoverMenu ? DARKBLUE : SKYBLUE);
+    if (hoverMenu)
+    {
+        DrawRectangleRounded(btnMenu, 0.5f, 12, DARKBLUE);
+    }
+    else
+    {
+        DrawRectangleRounded(btnMenu, 0.5f, 12, SKYBLUE);
+    }
+
     const char *txtMenu = "Menu";
     int largTxtMenu = MeasureText(txtMenu, tamanhoFonteBotao);
     DrawText(
@@ -262,6 +281,101 @@ int telavitoria(int tempo)
         WHITE);
 
     EndDrawing();
+    fclose(placar);
+    return acao;
+}
 
+int telavitoria(int tempo)
+{
+    fopen("placar.bin", "r+");
+    int acao = -1;
+    char nome[21] = {0};
+    KeyboardKey letra = 0;
+    int posletra = 0;
+    do
+    {
+        letra = 0;
+        letra = GetKeyPressed();
+
+        if (letra != 0 && posletra <= 20 && letra != 259)
+        {
+            nome[posletra] = letra;
+            posletra++;
+        }
+        if (letra == 259)
+        {
+            posletra--;
+            nome[posletra] = '\0';
+        }
+        printf("%s\n", nome);
+
+        int alturatela = GetScreenHeight();
+        int larguratela = GetScreenWidth();
+
+        char relogio[10];
+        conversordetempo(relogio, tempo);
+
+        int tamanhoFonteTitulo = alturatela / 9;
+        if (tamanhoFonteTitulo < 28)
+        {
+            tamanhoFonteTitulo = 28;
+        }
+
+        int tamanhoFonteTexto = alturatela / 24;
+        if (tamanhoFonteTexto < 14)
+        {
+            tamanhoFonteTexto = 14;
+        }
+
+        int tamanhoFonteBotao = alturatela / 30;
+        if (tamanhoFonteBotao < 12)
+        {
+            tamanhoFonteBotao = 12;
+        }
+
+        float larguraBotao = larguratela * 0.30f;
+        float alturaBotao = alturatela / 11.0f;
+        float posXBotao = (larguratela - larguraBotao) / 2.0f;
+        float posYBotao = alturatela * 0.80f;
+
+        Vector2 cursor = GetMousePosition();
+
+        Rectangle botao = (Rectangle){posXBotao, posYBotao, larguraBotao, alturaBotao};
+
+        bool porcimadobotao = CheckCollisionPointRec(cursor, botao);
+
+        if (porcimadobotao && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        {
+
+            acao = -2;
+        }
+
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+
+        const char *titulo = "VITORIA";
+        int tamanhodotitulo = MeasureText(titulo, tamanhoFonteTitulo);
+        DrawText(titulo, (larguratela - tamanhodotitulo) / 2, (int)(alturatela * 0.08f), tamanhoFonteTitulo, BLACK);
+
+        int largSeuTempo = MeasureText(relogio, tamanhoFonteTexto);
+        DrawText(relogio, (larguratela - largSeuTempo) / 2, (int)(alturatela * 0.22f), tamanhoFonteTexto, BLACK);
+
+        if (porcimadobotao)
+        {
+            DrawRectangleRounded(botao, 0.5f, 12, DARKBLUE);
+        }
+        else
+        {
+            DrawRectangleRounded(botao, 0.5f, 12, BLUE);
+        }
+
+        const char *continuar = "continuar";
+        int tamanhodocontinuar = MeasureText(continuar, tamanhoFonteBotao);
+        int posXTexto = (int)(posXBotao + (larguraBotao - tamanhodocontinuar) / 2.0f);
+        int posYTexto = (int)(posYBotao + (alturaBotao - tamanhoFonteBotao) / 2.0f);
+        DrawText(continuar, posXTexto, posYTexto, tamanhoFonteBotao, BLACK);
+
+        EndDrawing();
+    } while (acao != -2);
     return acao;
 }
