@@ -20,7 +20,7 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
 
     *numeroinimigos = 0;
 
-    snprintf(caminho, sizeof(caminho), "niveis/nivel%d.txt", nivel);
+    snprintf(caminho, sizeof(caminho), "niveis/mapa%d.txt", nivel);
 
     FILE *map = fopen(caminho, "r");
     if (map == NULL)

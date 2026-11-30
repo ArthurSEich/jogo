@@ -9,7 +9,7 @@ int iainimigos(Vector3 *inimigos, int numero, MAPA mapa)
     for (i = 0; i < numero; i++)
     {
         (inimigos + i)->x = (inimigos + i)->x + (inimigos + i)->z * 1;
-        if (mapa.mapa[(int)(inimigos + i)->y / RATIO + 1][(int)(inimigos + i)->x / RATIO] != 'Z' || mapa.mapa[(int)(inimigos + i)->y / RATIO + 1][(int)(inimigos + i)->x / RATIO + 1] != 'Z' || mapa.mapa[(int)(inimigos + i)->y / RATIO][(int)(inimigos + i)->x / RATIO] == 'Z' || mapa.mapa[(int)(inimigos + i)->y / RATIO][(int)(inimigos + i)->x / RATIO + 1] == 'Z')
+        if ((mapa.mapa[(int)(inimigos + i)->y / RATIO + 1][(int)(inimigos + i)->x / RATIO] != 'Z' && mapa.mapa[(int)(inimigos + i)->y / RATIO + 1][(int)(inimigos + i)->x / RATIO] != 'H') || (mapa.mapa[(int)(inimigos + i)->y / RATIO + 1][(int)(inimigos + i)->x / RATIO + 1] != 'Z' && mapa.mapa[(int)(inimigos + i)->y / RATIO + 1][(int)(inimigos + i)->x / RATIO + 1] != 'H') || mapa.mapa[(int)(inimigos + i)->y / RATIO][(int)(inimigos + i)->x / RATIO] == 'Z' || mapa.mapa[(int)(inimigos + i)->y / RATIO][(int)(inimigos + i)->x / RATIO + 1] == 'Z')
         {
             (inimigos + i)->z *= -1;
         }

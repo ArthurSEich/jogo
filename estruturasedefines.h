@@ -5,7 +5,7 @@
 #define ALTURA 600
 #define TAMANHOMAPA 30
 #define RATIO (LARGURA / TAMANHOMAPA)
-#define AR 'A'
+#define AR ' '
 
 #define tamanhoplacar 10
 
