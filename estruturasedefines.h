@@ -7,6 +7,8 @@
 #define RATIO (LARGURA / TAMANHOMAPA)
 #define AR 'A'
 
+#define tamanhoplacar 10
+
 #include "raylib.h"
 #include <string.h>
 #include <stdlib.h>
@@ -49,4 +51,5 @@ int menudepausa();
 int telaplacar(int tempo);
 int telavitoria(int tempo);
 
+void ordenarrank(TIPO_PLACAR jogador);
 #endif

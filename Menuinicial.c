@@ -1,6 +1,7 @@
 
 #include "estruturasedefines.h"
 #include <math.h>
+#include <strings.h>
 
 int menuinicial()
 {
@@ -287,7 +288,6 @@ int telaplacar(int tempo)
 
 int telavitoria(int tempo)
 {
-    fopen("placar.bin", "r+");
     int acao = -1;
     char nome[21] = {0};
     KeyboardKey letra = 0;
@@ -333,6 +333,12 @@ int telavitoria(int tempo)
             tamanhoFonteBotao = 12;
         }
 
+        float larguraCaixa = 1.5f * larguratela * 0.50f;
+        float alturaCaixa = 1.5f * alturatela / 11.0f;
+        float posXCaixa = (larguratela - larguraCaixa) / 2.0f;
+        float posYCaixa = (alturatela - alturaCaixa) / 2.0f;
+        Rectangle caixaNome = (Rectangle){posXCaixa, posYCaixa, larguraCaixa, alturaCaixa};
+
         float larguraBotao = larguratela * 0.30f;
         float alturaBotao = alturatela / 11.0f;
         float posXBotao = (larguratela - larguraBotao) / 2.0f;
@@ -360,6 +366,12 @@ int telavitoria(int tempo)
         int largSeuTempo = MeasureText(relogio, tamanhoFonteTexto);
         DrawText(relogio, (larguratela - largSeuTempo) / 2, (int)(alturatela * 0.22f), tamanhoFonteTexto, BLACK);
 
+        DrawRectangleRounded(caixaNome, 0.3f, 12, LIGHTGRAY);
+        int largNome = MeasureText(nome, tamanhoFonteTexto);
+        int posXNome = (int)(posXCaixa + (larguraCaixa - largNome) / 2.0f);
+        int posYNome = (int)(posYCaixa + (alturaCaixa - tamanhoFonteTexto) / 2.0f);
+        DrawText(nome, posXNome, posYNome, tamanhoFonteTexto, BLACK);
+
         if (porcimadobotao)
         {
             DrawRectangleRounded(botao, 0.5f, 12, DARKBLUE);
@@ -377,5 +389,10 @@ int telavitoria(int tempo)
 
         EndDrawing();
     } while (acao != -2);
+    TIPO_PLACAR jogador;
+    strcpy(jogador.nome, nome);
+    jogador.tempo = tempo;
+    ordenarrank(jogador);
+
     return acao;
 }

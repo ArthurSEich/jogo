@@ -98,3 +98,41 @@ void conversordetempo(char *saida, int tempo)
 
     return;
 }
+
+void ordenarrank(TIPO_PLACAR jogador)
+{
+
+    FILE *tabela;
+    TIPO_PLACAR placar[tamanhoplacar + 1];
+    TIPO_PLACAR suporte;
+    int i;
+    int menor;
+    int menorpos;
+    int j;
+
+    tabela = fopen("placar.bin", "rb+");
+    fread(placar, sizeof(TIPO_PLACAR), tamanhoplacar, tabela);
+    placar[tamanhoplacar] = jogador;
+    for (i = 0; i < tamanhoplacar + 1; i++)
+    {
+        menor = placar[i].tempo;
+        menorpos = i;
+        for (j = i; j < tamanhoplacar + 1; j++)
+        {
+            if (placar[j].tempo < menor)
+            {
+                menor = placar[j].tempo;
+                menorpos = j;
+            }
+        }
+
+        suporte = placar[menorpos];
+        placar[menorpos] = placar[i];
+        placar[i] = suporte;
+    }
+    rewind(tabela);
+    fwrite(placar, sizeof(TIPO_PLACAR), tamanhoplacar, tabela);
+    fclose(tabela);
+
+    return;
+}
