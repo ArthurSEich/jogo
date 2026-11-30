@@ -23,17 +23,25 @@ int menuinicial()
     Vector2 origem = {tamanhoTextoTitulo.x / 2.0f, tamanhoTextoTitulo.y / 2.0f};
 
     // 2. Retângulos proporcionais dos botões (centralizados em qualquer resolução)
+    float alturaBotao = altura / 11.0f;
+
     Rectangle btnIniciar = {
         (largura - (2.0f * largura / 3.0f)),
-        (altura / 2.0f),
+        (altura * 0.45f),
         (largura / 3.0f),
-        (altura / 10.0f)};
+        alturaBotao};
+
+    Rectangle btnRanking = {
+        (largura - (2.0f * largura / 3.0f)),
+        (altura * 0.60f),
+        (largura / 3.0f),
+        alturaBotao};
 
     Rectangle btnSair = {
         (largura - (2.0f * largura / 3.0f)),
-        (2.0f * altura / 3.0f),
+        (altura * 0.75f),
         (largura / 3.0f),
-        (altura / 10.0f)};
+        alturaBotao};
 
     int tamanhoFonteBotao = altura / 30;
     if (tamanhoFonteBotao < 12)
@@ -70,7 +78,29 @@ int menuinicial()
         tamanhoFonteBotao,
         WHITE);
 
-    // Botão 2: Sair
+    // Botão 2: Ranking
+    if (CheckCollisionPointRec(mouse, btnRanking))
+    {
+        DrawRectangleRounded(btnRanking, 0.3f, 12, DARKBLUE);
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        {
+            opcao = 3;
+        }
+    }
+    else
+    {
+        DrawRectangleRounded(btnRanking, 0.3f, 12, BLUE);
+    }
+
+    int larguraTextoRanking = MeasureText("Ranking", tamanhoFonteBotao);
+    DrawText(
+        "Ranking",
+        (int)(btnRanking.x + (btnRanking.width - larguraTextoRanking) / 2.0f),
+        (int)(btnRanking.y + (btnRanking.height - tamanhoFonteBotao) / 2.0f),
+        tamanhoFonteBotao,
+        WHITE);
+
+    // Botão 3: Sair
     if (CheckCollisionPointRec(mouse, btnSair))
     {
         DrawRectangleRounded(btnSair, 0.3f, 12, DARKBLUE);
@@ -253,7 +283,7 @@ int telaplacar(int tempo)
     {
         DrawRectangleRounded(btnRecomecar, 0.5f, 12, SKYBLUE);
     }
-    const char *txtRecomecar = "Recomecar";
+    const char *txtRecomecar = "Comecar";
     int largTxtRecomecar = MeasureText(txtRecomecar, tamanhoFonteBotao);
     DrawText(
         txtRecomecar,

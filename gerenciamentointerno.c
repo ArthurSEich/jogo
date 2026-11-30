@@ -58,7 +58,7 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
                 player->x = j * RATIO;
                 player->y = i * RATIO;
             }
-            if (mapa->mapa[i][j] == 'I')
+            if (mapa->mapa[i][j] == 'E')
             {
                 (*numeroinimigos)++;
             }
@@ -69,7 +69,7 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
     {
         for (j = 0; j < TAMANHOMAPA; j++)
         {
-            if (mapa->mapa[i][j] == 'I')
+            if (mapa->mapa[i][j] == 'E')
             {
                 (*inimigos + k)->x = (j * RATIO);
                 (*inimigos + k)->y = (i * RATIO);

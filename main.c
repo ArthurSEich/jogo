@@ -41,6 +41,8 @@ int main()
 			case 2:
 				CloseWindow();
 				break;
+			case 3:
+				nivel = -2;
 			}
 		}
 		if (nivel == -1)
