@@ -1,6 +1,7 @@
 
 #include "estruturasedefines.h"
 // vetor de 3 direções x,y,z(direção que está andando)
+// faz o inimigo andar de um lado pro outro
 int iainimigos(Vector3 *inimigos, int numero, MAPA mapa)
 {
 
@@ -15,7 +16,7 @@ int iainimigos(Vector3 *inimigos, int numero, MAPA mapa)
         }
     }
 }
-
+// checa se o player bateu em alguem
 int colisaocominimigo(Rectangle player, Vector3 *inimigos, int numero)
 {
     int i;

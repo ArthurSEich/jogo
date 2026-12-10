@@ -11,7 +11,7 @@
 
 int main()
 {
-
+	// definição dos parametros base
 	setup();
 
 	Vector3 *inimigos;
@@ -21,16 +21,18 @@ int main()
 	MAPA mapa;
 	int i, j;
 	int nivel = 0;
-	int pausaopcao;
+	int pausaopcao = 0;
 	Rectangle hitboxplayer;
 	int tempo = 0;
-
+	// principal janela de execução
 	while (!WindowShouldClose())
 	{
-		// tela de vitoria e menu inicial
+		/*controle dos menus nivel: menuinicial(0),vitoria(-1),placar(-2),derrota(-3), <0 niveis*/
+
+		// menu inicial
 		if (nivel == 0)
 		{
-
+			pausaopcao = 0;
 			switch (menuinicial())
 			{
 			case 1:
@@ -45,10 +47,12 @@ int main()
 				nivel = -2;
 			}
 		}
+		// tela de vitoria
 		if (nivel == -1)
 		{
 			nivel = telavitoria(tempo);
 		}
+		// tela placar
 		else if (nivel == -2)
 		{
 			switch (telaplacar(tempo))
@@ -66,18 +70,39 @@ int main()
 				nivel = -2;
 			}
 		}
+		// tela de morte
+		else if (nivel == -3)
+		{
+			switch (telamorte(tempo))
+			{
+			case 1:
+				nivel = 1;
+				tempo = 0;
+				scenemaneger(&player, &mapa, &nivel, &inimigos, &numeroinimigos);
+				break;
 
+			case 2:
+				nivel = 0;
+				break;
+			}
+		}
+		// niveis do jogo
 		if (nivel > 0)
 		{
 			tempo++;
 			printf("%d\n", tempo / 60);
-			// passagem de nivel, pausa
-			if (IsKeyPressed(KEY_P))
+			// pausa
+			if (IsKeyPressed(KEY_TAB))
 			{
 				do
 				{
 					pausaopcao = menudepausa();
 				} while (!pausaopcao);
+			}
+			// fechar jogo do pause
+			if (pausaopcao == 3)
+			{
+				nivel = 0;
 			}
 			if (pausaopcao == 2)
 			{
@@ -100,7 +125,7 @@ int main()
 			if (bateu == 1)
 			{
 				free(inimigos);
-				nivel = 0;
+				nivel = -3;
 			}
 
 			// desenho do mapa
@@ -124,26 +149,31 @@ void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos, 
 	for (i = 0; i < TAMANHOMAPA; i++)
 	{
 		for (j = 0; j < TAMANHOMAPA; j++)
-		{
+		{ // chao
 			if (mapa.mapa[i][j] == 'Z')
 			{
 				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, GREEN);
 			}
+			// escada
 			if (mapa.mapa[i][j] == 'H')
 			{
 				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, YELLOW);
 			}
+			// descida,subida
 			if (mapa.mapa[i][j] == 'S' || mapa.mapa[i][j] == 'D')
 			{
 				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, BROWN);
 			}
+			// final
 			if (mapa.mapa[i][j] == 'F')
 			{
 				DrawRectangle((j)*LARGURA / TAMANHOMAPA, (i + 1) * ALTURA / TAMANHOMAPA - ALTURA / TAMANHOMAPA, LARGURA / TAMANHOMAPA, ALTURA / TAMANHOMAPA, BLUE);
 			}
 		}
 	}
+	// player
 	DrawRectangle(player.x, player.y, RATIO, RATIO, BLACK);
+	// inimigos
 	for (i = 0; i < numerodeinimigos; i++)
 	{
 		DrawRectangle((inimigos + i)->x, (inimigos + i)->y, RATIO, RATIO, RED);
@@ -155,7 +185,7 @@ void desenho(MAPA mapa, PLAYER player, int numerodeinimigos, Vector3 *inimigos, 
 void setup()
 {
 
-	InitWindow(LARGURA, ALTURA, "Teclas"); // Inicializa janela, com certo tamanho e titulo
+	InitWindow(LARGURA, ALTURA, "Jogo"); // Inicializa janela, com certo tamanho e titulo
 	SetTargetFPS(60);
 }
 

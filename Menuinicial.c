@@ -2,14 +2,16 @@
 #include "estruturasedefines.h"
 #include <math.h>
 #include <strings.h>
-
+// Desenho do menu inicial
+// nessa secção a IA fez muita coisa admito, no geral o codigo serve pra ler o tamanho da tela e dimensionar todas as medidas bonitinho
 int menuinicial()
 {
+    // retornos 1: começa o jog,  2: sai 3: abre o ranking
     int largura = GetScreenWidth();
     int altura = GetScreenHeight();
     float tempo = (float)GetTime();
 
-    // 1. Título "DKINF" proporcional à tela
+    // desenho do titulo animado
     float tamanhoFonteTitulo = (altura / 10.0f) + sinf(tempo * 4.0f) * (altura / 50.0f);
     float espacamento = largura / 150.0f;
 
@@ -71,12 +73,7 @@ int menuinicial()
     }
 
     int larguraTextoIniciar = MeasureText("Iniciar", tamanhoFonteBotao);
-    DrawText(
-        "Iniciar",
-        (int)(btnIniciar.x + (btnIniciar.width - larguraTextoIniciar) / 2.0f),
-        (int)(btnIniciar.y + (btnIniciar.height - tamanhoFonteBotao) / 2.0f),
-        tamanhoFonteBotao,
-        WHITE);
+    DrawText("Iniciar", (int)(btnIniciar.x + (btnIniciar.width - larguraTextoIniciar) / 2.0f), (int)(btnIniciar.y + (btnIniciar.height - tamanhoFonteBotao) / 2.0f), tamanhoFonteBotao, WHITE);
 
     // Botão 2: Ranking
     if (CheckCollisionPointRec(mouse, btnRanking))
@@ -126,6 +123,7 @@ int menuinicial()
     return opcao;
 }
 
+// menu de pausa
 int menudepausa()
 {
     int largura = GetScreenWidth();
@@ -138,15 +136,21 @@ int menudepausa()
     float alturaBotao = 60.0f;
     float posX = (largura - larguraBotao) / 2.0f;
 
-    Rectangle btnContinuar = {posX, (altura / 2.0f) - 50.0f, larguraBotao, alturaBotao};
-    Rectangle btnSair = {posX, (altura / 2.0f) + 30.0f, larguraBotao, alturaBotao};
+    Rectangle btnContinuar = {posX, (altura / 2.0f) - 80.0f, larguraBotao, alturaBotao};
+    Rectangle btnMenu = {posX, (altura / 2.0f) - 5.0f, larguraBotao, alturaBotao};
+    Rectangle btnSair = {posX, (altura / 2.0f) + 70.0f, larguraBotao, alturaBotao};
 
     bool hoverContinuar = CheckCollisionPointRec(mouse, btnContinuar);
+    bool hoverMenu = CheckCollisionPointRec(mouse, btnMenu);
     bool hoverSair = CheckCollisionPointRec(mouse, btnSair);
 
     if (hoverContinuar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         acao = 1; // Voltar ao jogo
+    }
+    else if (hoverMenu && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        acao = 3; // Voltar ao menu inicial
     }
     else if (hoverSair && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
@@ -155,7 +159,7 @@ int menudepausa()
 
     BeginDrawing();
 
-    // Painel de fundo do menu de pausa
+    // Painel de fundo do menu de pausa, 1: continuar, 2: sair, 3: menu inicial
     DrawRectangleRounded(
         (Rectangle){(largura - (4 * largura / 5)), (altura - (4 * altura / 5)), (3 * largura / 5), (3 * altura / 5)},
         0.3f,
@@ -167,7 +171,7 @@ int menudepausa()
     int larguraTitulo = MeasureText(titulo, 30);
     DrawText(titulo, (largura - larguraTitulo) / 2, (altura / 5) + 30, 30, DARKBLUE);
 
-    // Botão Continuar (retorna 0)
+    // Botão Continuar (retorna 1)
     DrawRectangleRounded(btnContinuar, 0.3f, 12, hoverContinuar ? DARKBLUE : BLUE);
     const char *txtContinuar = "Continuar";
     int largTxtContinuar = MeasureText(txtContinuar, 20);
@@ -175,6 +179,17 @@ int menudepausa()
         txtContinuar,
         btnContinuar.x + (larguraBotao - largTxtContinuar) / 2,
         btnContinuar.y + (alturaBotao - 20) / 2,
+        20,
+        WHITE);
+
+    // Botão Menu Inicial (retorna 3)
+    DrawRectangleRounded(btnMenu, 0.3f, 12, hoverMenu ? DARKBLUE : BLUE);
+    const char *txtMenu = "Menu Inicial";
+    int largTxtMenu = MeasureText(txtMenu, 20);
+    DrawText(
+        txtMenu,
+        btnMenu.x + (larguraBotao - largTxtMenu) / 2,
+        btnMenu.y + (alturaBotao - 20) / 2,
         20,
         WHITE);
 
@@ -193,6 +208,9 @@ int menudepausa()
 
     return acao;
 }
+// essa é mais complicada pq abre o placar
+//  1: volta pro menu
+// 2: recomeça
 int telaplacar(int tempo)
 {
     char relogio[10] = {0};
@@ -250,7 +268,7 @@ int telaplacar(int tempo)
     ClearBackground(RAYWHITE);
 
     // 1. Título "VITORIA" centralizado no topo
-    const char *titulo = "VITORIA";
+    const char *titulo = "RANKING";
     int larguraTitulo = MeasureText(titulo, tamanhoFonteTitulo);
     DrawText(titulo, (largura - larguraTitulo) / 2, (int)(altura * 0.08f), tamanhoFonteTitulo, BLACK);
 
@@ -315,13 +333,14 @@ int telaplacar(int tempo)
     fclose(placar);
     return acao;
 }
-
+// essa é o capeta porque tem que escrever nela
 int telavitoria(int tempo)
 {
     int acao = -1;
     char nome[21] = {0};
     KeyboardKey letra = 0;
     int posletra = 0;
+    // fica nesse looping checando se alguma letra do teclado foi pressionada, e adiciona ela na string de nome, se backspace é pressionado apaga a tecla
     do
     {
         letra = 0;
@@ -419,10 +438,121 @@ int telavitoria(int tempo)
 
         EndDrawing();
     } while (acao != -2);
+    // chama função de organizar o ranking
     TIPO_PLACAR jogador;
     strcpy(jogador.nome, nome);
     jogador.tempo = tempo;
     ordenarrank(jogador);
+
+    return acao;
+}
+// tela de morte
+// 1: recomeça o jogo
+// 2: menu inicial
+int telamorte(int tempo)
+{
+    char relogio[10] = {0};
+    snprintf(relogio, 10, "%02d:%02d", (tempo / 3600), (tempo % 3600) / 60);
+
+    int largura = GetScreenWidth();
+    int altura = GetScreenHeight();
+    int acao = 0; // 0 = permanece na tela de morte
+
+    Vector2 mouse = GetMousePosition();
+
+    // Botões proporcionais lado a lado na parte inferior (mesma estrutura de telaplacar)
+    float larguraBotao = largura * 0.30f;
+    float alturaBotao = altura / 11.0f;
+    float posYBotao = altura * 0.80f;
+    float espacoEntreBotoes = largura * 0.12f;
+
+    float posXRecomecar = (largura - (2.0f * larguraBotao + espacoEntreBotoes)) / 2.0f;
+    float posXMenu = posXRecomecar + larguraBotao + espacoEntreBotoes;
+
+    Rectangle btnRecomecar = {posXRecomecar, posYBotao, larguraBotao, alturaBotao};
+    Rectangle btnMenu = {posXMenu, posYBotao, larguraBotao, alturaBotao};
+
+    // Tamanhos de fonte proporcionais
+    int tamanhoFonteTitulo = altura / 9;
+    if (tamanhoFonteTitulo < 28)
+        tamanhoFonteTitulo = 28;
+
+    int tamanhoFonteTexto = altura / 24;
+    if (tamanhoFonteTexto < 14)
+        tamanhoFonteTexto = 14;
+
+    int tamanhoFonteBotao = altura / 30;
+    if (tamanhoFonteBotao < 12)
+        tamanhoFonteBotao = 12;
+
+    bool hoverRecomecar = CheckCollisionPointRec(mouse, btnRecomecar);
+    bool hoverMenu = CheckCollisionPointRec(mouse, btnMenu);
+
+    if (hoverRecomecar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        acao = 1; // Recomeçar o jogo
+    }
+    else if (hoverMenu && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        acao = 2; // Voltar ao menu inicial
+    }
+
+    BeginDrawing();
+    ClearBackground(RAYWHITE);
+
+    // 1. Título centralizado no topo
+    const char *titulo = "VOCE MORREU";
+    int larguraTitulo = MeasureText(titulo, tamanhoFonteTitulo);
+    DrawText(titulo, (largura - larguraTitulo) / 2, (int)(altura * 0.08f), tamanhoFonteTitulo, RED);
+
+    // 2. Mensagem e tempo sobrevivido centralizados
+    const char *subtitulo = "Fim de jogo!";
+    int largSubtitulo = MeasureText(subtitulo, tamanhoFonteTexto);
+    DrawText(subtitulo, (largura - largSubtitulo) / 2, (int)(altura * 0.32f), tamanhoFonteTexto, DARKGRAY);
+
+    const char *txtTempo = TextFormat("Tempo sobrevivido: %s", relogio);
+    int largTempo = MeasureText(txtTempo, tamanhoFonteTexto);
+    DrawText(txtTempo, (largura - largTempo) / 2, (int)(altura * 0.42f), tamanhoFonteTexto, BLACK);
+
+    // 3. Botão Esquerdo: Recomeçar (retorna 1)
+    if (hoverRecomecar)
+    {
+        DrawRectangleRounded(btnRecomecar, 0.5f, 12, DARKBLUE);
+    }
+    else
+    {
+        DrawRectangleRounded(btnRecomecar, 0.5f, 12, BLUE);
+    }
+
+    const char *txtRecomecar = "Recomecar";
+    int largTxtRecomecar = MeasureText(txtRecomecar, tamanhoFonteBotao);
+    DrawText(
+        txtRecomecar,
+        (int)(btnRecomecar.x + (larguraBotao - largTxtRecomecar) / 2.0f),
+        (int)(btnRecomecar.y + (alturaBotao - tamanhoFonteBotao) / 2.0f),
+        tamanhoFonteBotao,
+        WHITE);
+
+    // 4. Botão Direito: Voltar ao Menu (retorna 2)
+    if (hoverMenu)
+    {
+        DrawRectangleRounded(btnMenu, 0.5f, 12, DARKBLUE);
+    }
+    else
+    {
+        DrawRectangleRounded(btnMenu, 0.5f, 12, BLUE);
+    }
+
+    const char *txtMenu = "Menu";
+    int largTxtMenu = MeasureText(txtMenu, tamanhoFonteBotao);
+    DrawText(
+        txtMenu,
+        (int)(btnMenu.x + (larguraBotao - largTxtMenu) / 2.0f),
+        (int)(btnMenu.y + (alturaBotao - tamanhoFonteBotao) / 2.0f),
+        tamanhoFonteBotao,
+        WHITE);
+
+    EndDrawing();
 
     return acao;
 }

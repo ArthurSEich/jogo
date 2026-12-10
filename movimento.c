@@ -1,5 +1,5 @@
 #include "estruturasedefines.h"
-
+// movimento
 PLAYER movimento(PLAYER player, MAPA mapa)
 {
     int i, j;
@@ -10,15 +10,17 @@ PLAYER movimento(PLAYER player, MAPA mapa)
     {
         player.x -= 5;
     }
+    // colisão com parede a esquerda
     if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'Z')
     {
         player.x += 5;
     }
+    // andar para direita e colisão
     if (IsKeyDown(KEY_RIGHT) && mapa.mapa[(player.y / RATIO)][player.x / RATIO + 1] != 'Z' && mapa.mapa[(player.y + RATIO - 1) / RATIO][player.x / RATIO] != 'H')
     {
         player.x += 5;
     }
-    // limites de movimento
+    // limites de movimento tela
     if (player.x > (LARGURA - RATIO))
     {
         player.x = (LARGURA - RATIO);
@@ -43,7 +45,7 @@ PLAYER movimento(PLAYER player, MAPA mapa)
 
 PLAYER movimentovertical(PLAYER player, MAPA mapa)
 {
-
+    // subir escada
     if (mapa.mapa[player.y / RATIO][player.x / RATIO] == 'S')
     {
         if (IsKeyPressed(KEY_UP))

@@ -2,7 +2,7 @@
 
 void scenemaneger(PLAYER *player, MAPA *mapa, int *nivel, Vector3 **inimigos, int *numeroinimigos)
 {
-
+    // le o mapa, caso a leitura falhe assume que o jogo acabou e vai a tela de vitoria
     if (lermapa(*nivel, player, mapa, inimigos, numeroinimigos))
     {
         *nivel = -1;
@@ -12,6 +12,7 @@ void scenemaneger(PLAYER *player, MAPA *mapa, int *nivel, Vector3 **inimigos, in
 
 int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *numeroinimigos)
 {
+
     char leitura[10000] = {0};
 
     int i, j, l = 0, k = 0;
@@ -19,16 +20,17 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
     char caminho[64];
 
     *numeroinimigos = 0;
-
+    // ajusta dinamicamente o nivel a ser aberto
     snprintf(caminho, sizeof(caminho), "niveis/mapa%d.txt", nivel);
-
+    // abre o mapa e retorna em caso de falha
     FILE *map = fopen(caminho, "r");
     if (map == NULL)
     {
         return 1;
     }
+    // le o mapa inteiro em uma string
     fread(leitura, sizeof(char), TAMANHOMAPA * (TAMANHOMAPA + 2), map);
-
+    // filtra os caracters uteis dos inuteis \n e \r
     for (i = 0; i < TAMANHOMAPA; i++)
     {
         for (j = 0; j < TAMANHOMAPA; j++)
@@ -49,6 +51,7 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
             }
         }
     }
+    // procura a posição do player e inimigos
     for (i = 0; i < TAMANHOMAPA; i++)
     {
         for (j = 0; j < TAMANHOMAPA; j++)
@@ -64,7 +67,9 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
             }
         }
     }
+    // aloca a memoria de acordo com a quantidade de inimigos no mapa, um pouco de exagero, porém queria testar as funções malloc,calloc e free
     *inimigos = calloc(*numeroinimigos, sizeof(Vector3));
+    // coloca a posição de cada inimigo no ponteiro, tive que usar um ponteiro de ponteiro :(
     for (i = 0; i < TAMANHOMAPA; i++)
     {
         for (j = 0; j < TAMANHOMAPA; j++)
@@ -82,7 +87,7 @@ int lermapa(int nivel, PLAYER *player, MAPA *mapa, Vector3 **inimigos, int *nume
     fclose(map);
     return 0;
 }
-
+// converte o tempo para uma string em formato mm:ss
 void conversordetempo(char *saida, int tempo)
 {
     int minutos, segundos;
@@ -98,7 +103,7 @@ void conversordetempo(char *saida, int tempo)
 
     return;
 }
-
+// faz sorting do rank com o placar do novo jogador, o arquivo tem tamanho 10, porém so mostra 5 por estética
 void ordenarrank(TIPO_PLACAR jogador)
 {
 
